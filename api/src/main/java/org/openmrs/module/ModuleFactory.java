@@ -56,6 +56,7 @@ import org.springframework.context.support.AbstractRefreshableApplicationContext
 import org.springframework.util.StringUtils;
 
 import liquibase.Contexts;
+import org.openmrs.module.impl.ServiceRegistryImpl;
 
 /**
  * Methods for loading, starting, stopping, and storing OpenMRS modules
@@ -74,6 +75,11 @@ public class ModuleFactory {
 		.softValues().build();
 	
 	protected static final Map<String, List<Extension>> extensionMap = new HashMap<>();
+	
+	/**
+	 * Service registry for managing module services
+	 */
+	private static ServiceRegistry serviceRegistry = new ServiceRegistryImpl();
 	
 	// maps to keep track of the memory and objects to free/close
 	protected static final Cache<Module, ModuleClassLoader> moduleClassLoaders = CacheBuilder.newBuilder().weakKeys()
@@ -735,6 +741,8 @@ public class ModuleFactory {
 					if (module.getModuleActivator() != null) {
 						// if extends BaseModuleActivator
 						module.getModuleActivator().willStart();
+						
+						module.getModuleActivator().registerServices(serviceRegistry);
 					}
 				}
 				catch (ModuleException e) {
@@ -1027,6 +1035,8 @@ public class ModuleFactory {
 				// if extends BaseModuleActivator
 				if (mod.getModuleActivator() != null) {
 					mod.getModuleActivator().willStop();
+					
+					mod.getModuleActivator().unregisterServices(serviceRegistry);
 				}
 			}
 			catch (Exception t) {
@@ -1034,6 +1044,9 @@ public class ModuleFactory {
 			}
 			
 			String moduleId = mod.getModuleId();
+			
+			// clear services for this module from the registry
+			serviceRegistry.clearServicesForModule(moduleId);
 			
 			// don't allow mandatory modules to be stopped
 			// don't use database checks here because spring might be in a bad state
@@ -1307,6 +1320,50 @@ public class ModuleFactory {
 		log.debug(globalProperties.size() + " new global properties");
 		
 		return globalProperties;
+	}
+	
+	/**
+	 * Get the service registry instance
+	 * 
+	 * @return the service registry
+	 * @since 2.8.0
+	 */
+	public static ServiceRegistry getServiceRegistry() {
+		return serviceRegistry;
+	}
+	
+	/**
+	 * Get all registered services of a given type
+	 * 
+	 * @param serviceType the service interface class
+	 * @return list of all registered services of this type
+	 * @since 2.8.0
+	 */
+	public static <T> List<T> getRegisteredServices(Class<T> serviceType) {
+		return serviceRegistry.getServices(serviceType);
+	}
+	
+	/**
+	 * Get a registered service by type and version
+	 * 
+	 * @param serviceType the service interface class
+	 * @param version the required service version
+	 * @return the service instance or null if not found
+	 * @since 2.8.0
+	 */
+	public static <T> T getRegisteredService(Class<T> serviceType, String version) {
+		return serviceRegistry.getService(serviceType, version);
+	}
+	
+	/**
+	 * Get all services provided by a specific module
+	 * 
+	 * @param moduleId the module identifier
+	 * @return list of service references provided by the module
+	 * @since 2.8.0
+	 */
+	public static List<ServiceReference<?>> getServiceProviders(String moduleId) {
+		return serviceRegistry.getServicesByModule(moduleId);
 	}
 	
 	/**

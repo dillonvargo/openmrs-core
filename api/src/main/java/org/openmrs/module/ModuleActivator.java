@@ -56,4 +56,22 @@ public interface ModuleActivator {
 	 */
 	public void stopped();
 	
+	/**
+	 * Called to allow modules to register services with the service registry. This method is called
+	 * after willStart() but before the application context is refreshed.
+	 * 
+	 * @param registry the service registry
+	 * @since 2.8.0
+	 */
+	public void registerServices(ServiceRegistry registry);
+	
+	/**
+	 * Called to allow modules to unregister services from the service registry. This method is
+	 * called during module shutdown.
+	 * 
+	 * @param registry the service registry
+	 * @since 2.8.0
+	 */
+	public void unregisterServices(ServiceRegistry registry);
+	
 }

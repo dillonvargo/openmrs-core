@@ -61,4 +61,18 @@ public abstract class BaseModuleActivator implements ModuleActivator {
 	public void willStop() {
 	}
 	
+	/**
+	 * @see org.openmrs.module.ModuleActivator#registerServices(ServiceRegistry)
+	 */
+	@Override
+	public void registerServices(ServiceRegistry registry) {
+	}
+	
+	/**
+	 * @see org.openmrs.module.ModuleActivator#unregisterServices(ServiceRegistry)
+	 */
+	@Override
+	public void unregisterServices(ServiceRegistry registry) {
+	}
+	
 }

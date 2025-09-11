@@ -46,6 +46,8 @@ import org.openmrs.hl7.HL7Service;
 import org.openmrs.logic.LogicService;
 import org.openmrs.messagesource.MessageSourceService;
 import org.openmrs.messagesource.impl.DefaultMessageSourceServiceImpl;
+import org.openmrs.module.ModuleFactory;
+import org.openmrs.module.ServiceRegistry;
 import org.openmrs.notification.AlertService;
 import org.openmrs.notification.MessageService;
 import org.openmrs.scheduler.SchedulerService;
@@ -180,6 +182,12 @@ public class ServiceContext implements ApplicationContextAware {
 				ServiceContextHolder.instance.moduleOpenmrsServices = null;
 			}
 		}
+		
+		ServiceRegistry registry = ModuleFactory.getServiceRegistry();
+		if (registry != null) {
+			registry.clearAllServices();
+		}
+		
 		log.debug("Destroying ServiceContext instance: {}", ServiceContextHolder.instance);
 		ServiceContextHolder.instance = null;
 	}
@@ -693,7 +701,14 @@ public class ServiceContext implements ApplicationContextAware {
 		
 		Object service = services.get(cls);
 		if (service == null) {
-			throw new ServiceNotFoundException(cls);
+			ServiceRegistry registry = ModuleFactory.getServiceRegistry();
+			if (registry != null) {
+				service = registry.getService(cls);
+			}
+			
+			if (service == null) {
+				throw new ServiceNotFoundException(cls);
+			}
 		}
 		
 		return (T) service;
@@ -800,6 +815,12 @@ public class ServiceContext implements ApplicationContextAware {
 		
 		// add this module service to the normal list of services
 		setService(cls, classInstance);
+		
+		ServiceRegistry registry = ModuleFactory.getServiceRegistry();
+		if (registry != null) {
+			String moduleId = extractModuleIdFromClassName(classString);
+			registry.registerService(cls, classInstance, null, moduleId);
+		}
 		
 		//Run onStartup for all services implementing the OpenmrsService interface.
 		if (OpenmrsService.class.isAssignableFrom(classInstance.getClass())) {
@@ -1059,5 +1080,23 @@ public class ServiceContext implements ApplicationContextAware {
 	public void clearEntireApiCache() {
 		CacheManager apiCacheManager = getRegisteredComponent("apiCacheManager", CacheManager.class);
 		apiCacheManager.getCacheNames().forEach(cacheName -> apiCacheManager.getCache(cacheName).invalidate());
+	}
+	
+	/**
+	 * Extract module ID from a fully qualified class name
+	 * 
+	 * @param className the fully qualified class name
+	 * @return the module ID or "unknown" if not determinable
+	 */
+	private String extractModuleIdFromClassName(String className) {
+		if (className != null && className.contains(".module.")) {
+			String[] parts = className.split("\\.");
+			for (int i = 0; i < parts.length - 1; i++) {
+				if ("module".equals(parts[i]) && i + 1 < parts.length) {
+					return parts[i + 1];
+				}
+			}
+		}
+		return "unknown";
 	}
 }
