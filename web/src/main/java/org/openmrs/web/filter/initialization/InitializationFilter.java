@@ -15,7 +15,9 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintWriter;
+import java.net.InetAddress;
 import java.net.URI;
+import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -1463,8 +1465,7 @@ public class InitializationFilter extends StartupFilter {
 							
 							// connect via jdbc with root user and create an openmrs user
 							String host = "'%'";
-							if (wizardModel.databaseConnection.contains("localhost")
-								|| wizardModel.databaseConnection.contains("127.0.0.1")) {
+							if (isDatabaseConnectionLocal(wizardModel.databaseConnection)) {
 								host = "'localhost'";
 							}
 							
@@ -1910,6 +1911,72 @@ public class InitializationFilter extends StartupFilter {
 		}
 		
 		return loadedDriverString;
+	}
+	
+	/**
+	 * Determines if a database connection URL points to a local database server.
+	 * Uses proper network detection instead of hardcoded string matching.
+	 * 
+	 * @param connectionUrl the JDBC connection URL
+	 * @return true if the database connection is local, false otherwise
+	 */
+	private boolean isDatabaseConnectionLocal(String connectionUrl) {
+		if (connectionUrl == null || connectionUrl.isEmpty()) {
+			return false;
+		}
+		
+		try {
+			String hostname = null;
+			if (connectionUrl.startsWith("jdbc:mysql://")) {
+				String urlPart = connectionUrl.substring("jdbc:mysql://".length());
+				int colonIndex = urlPart.indexOf(':');
+				int slashIndex = urlPart.indexOf('/');
+				int endIndex = colonIndex != -1 ? colonIndex : (slashIndex != -1 ? slashIndex : urlPart.length());
+				hostname = urlPart.substring(0, endIndex);
+			} else if (connectionUrl.startsWith("jdbc:postgresql://")) {
+				String urlPart = connectionUrl.substring("jdbc:postgresql://".length());
+				int colonIndex = urlPart.indexOf(':');
+				int slashIndex = urlPart.indexOf('/');
+				int endIndex = colonIndex != -1 ? colonIndex : (slashIndex != -1 ? slashIndex : urlPart.length());
+				hostname = urlPart.substring(0, endIndex);
+			}
+			
+			if (hostname == null || hostname.isEmpty()) {
+				return false;
+			}
+			
+			if ("localhost".equals(hostname) || "127.0.0.1".equals(hostname) || "::1".equals(hostname)) {
+				return true;
+			}
+			
+			try {
+				InetAddress targetAddress = InetAddress.getByName(hostname);
+				InetAddress localAddress = InetAddress.getLocalHost();
+				
+				if (targetAddress.equals(localAddress)) {
+					return true;
+				}
+				
+				if (targetAddress.isLoopbackAddress()) {
+					return true;
+				}
+				
+				String localCanonicalHostname = localAddress.getCanonicalHostName();
+				if (hostname.equals(localCanonicalHostname)) {
+					return true;
+				}
+				
+			} catch (UnknownHostException e) {
+				log.warn("Unable to resolve hostname '{}' for network detection, falling back to string comparison", hostname, e);
+				return "localhost".equals(hostname) || "127.0.0.1".equals(hostname);
+			}
+			
+		} catch (Exception e) {
+			log.warn("Error parsing database connection URL for network detection, falling back to string comparison", e);
+			return connectionUrl.contains("localhost") || connectionUrl.contains("127.0.0.1");
+		}
+		
+		return false;
 	}
 	
 	/**
