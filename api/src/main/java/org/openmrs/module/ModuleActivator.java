@@ -63,7 +63,8 @@ public interface ModuleActivator {
 	 * @param registry the service registry
 	 * @since 2.8.0
 	 */
-	public void registerServices(ServiceRegistry registry);
+	default void registerServices(ServiceRegistry registry) {
+	}
 	
 	/**
 	 * Called to allow modules to unregister services from the service registry. This method is
@@ -72,6 +73,7 @@ public interface ModuleActivator {
 	 * @param registry the service registry
 	 * @since 2.8.0
 	 */
-	public void unregisterServices(ServiceRegistry registry);
+	default void unregisterServices(ServiceRegistry registry) {
+	}
 	
 }
