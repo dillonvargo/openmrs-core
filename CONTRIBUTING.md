@@ -1,5 +1,24 @@
 # Contributing to OpenMRS
 
+## Prerequisites
+
+### Java Version
+
+OpenMRS Core requires Java 17 or higher. This is due to our dependencies on:
+- Spring Framework 6.2 (requires Java 17+)
+- Hibernate ORM 6.6 (requires Java 11+, recommends Java 17+)
+- Jakarta EE 11 (requires Java 17+)
+
+You can verify your Java version by running:
+```bash
+java -version
+```
+
+If you need to install Java 17, we recommend using:
+- [Eclipse Temurin](https://adoptium.net/) (formerly AdoptOpenJDK)
+- [Oracle JDK](https://www.oracle.com/java/technologies/downloads/)
+- [Amazon Corretto](https://aws.amazon.com/corretto/)
+
 ## Resources for Getting Started
 
 Your contributions are what make OpenMRS an awesome Health IT system in developing countries. We want to make it as easy and fun as possible for you to contribute to the project and interact with the community. Before you get started contributing to OpenMRS, we encourage you to read both our [OpenMRS Developers Guide](http://om.rs/newdev) and our [Getting Started as a Developer](https://wiki.openmrs.org/x/MQAJ) wiki page.
