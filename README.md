@@ -44,7 +44,9 @@ The mission of OpenMRS is to improve health care delivery in resource-constraine
 
 OpenMRS is a Java application which is why you need to install a Java JDK.
 
-If you want to build the master branch you will need a Java JDK of minimum version 8.
+If you want to build the master branch you will need a Java JDK of minimum version 17.
+
+OpenMRS Core requires Java 17 or higher due to dependencies on Spring Framework 6.2, Hibernate 6.6, and Jakarta EE 11, all of which require Java 17 as their baseline.
 
 #### Maven
 
