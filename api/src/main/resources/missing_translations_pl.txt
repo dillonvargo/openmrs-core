@@ -1,0 +1,68 @@
+================================================================================
+TRANSLATION GAP ANALYSIS REPORT - PL
+================================================================================
+
+Base file keys: 3158
+Language file keys: 3132
+Missing keys: 37
+Coverage: 99.2%
+
+Missing keys by priority:
+  HIGH:   7
+  MEDIUM: 10
+  LOW:    20
+
+--------------------------------------------------------------------------------
+HIGH PRIORITY MISSING KEYS
+(Common UI elements, error messages, core functionality)
+--------------------------------------------------------------------------------
+
+Person.dead.causeOfDeathAndCauseOfDeathNonCodedNull=Cause of Death or Cause of Death (non coded) is required for people marked as deceased.
+error.allergyapi.allergy.ReactionNonCoded.cannotBeNumeric=Reaction Non-coded must not be only a number
+error.email.alreadyInUse=Email address is already assigned to another user account
+error.value.outOfRange.high.obs.valueNumeric=The entered value is higher than the maximum expected value {0}
+error.value.outOfRange.low.obs.valueNumeric=The entered value is lower than the minimum expected value {0}
+general.error.header.title=The OpenMRS server is not able to start
+general.finish=Finish
+
+--------------------------------------------------------------------------------
+MEDIUM PRIORITY MISSING KEYS
+(Administrative interfaces, module management)
+--------------------------------------------------------------------------------
+
+Location.rwandanNeighborhood=Umudugudu
+Order.action.cannot.discontinue=Cannot discontinue a discontinuation order
+Order.cannot.discontinue.inactive=Cannot stop an order that is already stopped, expired or voided
+Order.care.setting.doesnot.match=The care setting does not match that of the previous order
+Order.class.doesnot.match=The class does not match that of the previous order
+Order.error.cannot.stop.inactive.order=Cannot stop an inactive order
+Order.orderable.doesnot.match=The orderable of the previous order and the new one order don't match
+Order.type.doesnot.match=The order type does not match that of the previous order
+Relationship.possessive='s
+admin.password.locked=Admin password is locked and can only be changed via runtime property.
+
+--------------------------------------------------------------------------------
+LOW PRIORITY MISSING KEYS
+(Legacy features, rarely used components)
+--------------------------------------------------------------------------------
+
+DrugOrder.prn=PRN
+GlobalProperty.error.privilege.required.edit=Privilege: {0}, required to edit globalProperty: {1}
+GlobalProperty.error.privilege.required.purge=Privilege: {0}, required to purge globalProperty: {1}
+GlobalProperty.error.privilege.required.view=Privilege: {0}, required to view globalProperty: {1}
+Portlet.addressLayout.error=ERROR! unknown size: {0} in Address portlet
+Portlet.findPatient.error=ERROR! unknown size: {0} in FindOnePatientWidget
+Portlet.nameLayout.error=ERROR! unknown size: {0} in Name portlet
+Scheduler.scheduleForm.startTime.pattern=MM/dd/yyyy hh:mm:ss
+ServiceOrder.error.specimenSourceNotAmongAllowedConcepts=The specimen source concept must be among allowed concepts as specified by the order.testSpecimenSourcesConceptUuid global property
+install.error.startupOccurred=The following error occurred at startup:
+install.simple.databaseType=Select Database Type
+install.simple.mysql.empty=Leave empty if no password is set
+install.simple.postgresql.auth.hint=Create a PostgreSQL superuser with a password (e.g., using CREATE ROLE myuser WITH LOGIN SUPERUSER PASSWORD 'mypassword';), then enter those credentials here for authentication.
+install.simple.postgresql.auth.info=Provide the password of the root account of the PostgreSQL server running on the localhost.
+install.simple.postgresql.empty=Enter the password for the postgres superuser
+install.simple.postgresql.passwdinfo=Enter PostgreSQL superuser password
+install.simple.postgresql.superuser=PostgreSQL Superuser Name
+install.simple.postgresql.superuser.placeholder=Enter your PostgreSQL superuser name
+new.password.equal.to.old=New password is the same as old password.
+update.maintenance.password=OpenMRS Password
