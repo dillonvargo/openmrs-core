@@ -1070,16 +1070,40 @@ public class OpenmrsUtil {
 	}
 	
 	/**
-	 * Checks whether the current JVM version is at least Java 8.
+	 * Checks whether the current JVM version is at least Java 17.
 	 * 
-	 * @throws APIException if the current JVM version is earlier than Java 8
+	 * @throws APIException if the current JVM version is earlier than Java 17
 	 */
 	public static void validateJavaVersion() {
-		// check whether the current JVM version is at least Java 8
-		if (System.getProperty("java.version").matches("1\\.[0-7]\\.(.*)")) {
+		// check whether the current JVM version is at least Java 17
+		String javaVersion = System.getProperty("java.version");
+		int majorVersion = getMajorJavaVersion(javaVersion);
+		if (majorVersion < 17) {
 			throw new APIException(
-				"OpenMRS " + OpenmrsConstants.OPENMRS_VERSION_SHORT + " requires Java 8 and above, but is running under " + 
-					System.getProperty("java.version"));
+				"OpenMRS " + OpenmrsConstants.OPENMRS_VERSION_SHORT + " requires Java 17 and above, but is running under " + 
+					javaVersion);
+		}
+	}
+	
+	/**
+	 * Extracts the major version number from a Java version string.
+	 * Handles both old format (1.8.0_xxx) and new format (17.0.x, 21.0.x).
+	 * 
+	 * @param javaVersion the java.version system property value
+	 * @return the major version number
+	 */
+	private static int getMajorJavaVersion(String javaVersion) {
+		if (javaVersion.startsWith("1.")) {
+			// Old format: 1.8.0_xxx -> major version is 8
+			return Integer.parseInt(javaVersion.substring(2, 3));
+		} else {
+			// New format: 17.0.x, 21.0.x -> major version is the first number
+			int dotIndex = javaVersion.indexOf('.');
+			if (dotIndex > 0) {
+				return Integer.parseInt(javaVersion.substring(0, dotIndex));
+			}
+			// Handle versions without dots (e.g., "17")
+			return Integer.parseInt(javaVersion.split("-")[0]);
 		}
 	}
 	
