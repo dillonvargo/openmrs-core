@@ -1174,32 +1174,6 @@
 		 So this profile is required
 		 -->
 		<profile>
-			<id>java17</id>
-			<activation>
-				<jdk>17</jdk>
-			</activation>
-			<dependencyManagement>
-				<dependencies>
-					<dependency>
-						<groupId>org.mockito</groupId>
-						<artifactId>mockito-core</artifactId>
-						<version>5.19.0</version>
-					</dependency>
-					<dependency>
-						<groupId>net.bytebuddy</groupId>
-						<artifactId>byte-buddy</artifactId>
-						<version>1.17.7</version>
-					</dependency>
-					<dependency>
-						<groupId>net.bytebuddy</groupId>
-						<artifactId>byte-buddy-agent</artifactId>
-						<version>1.17.7</version>
-					</dependency>
-				</dependencies>
-			</dependencyManagement>
-		</profile>
-
-		<profile>
 			<id>java21</id>
 			<activation>
 				<jdk>21</jdk>
