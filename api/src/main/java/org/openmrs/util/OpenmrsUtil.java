@@ -1070,16 +1070,28 @@ public class OpenmrsUtil {
 	}
 	
 	/**
-	 * Checks whether the current JVM version is at least Java 8.
+	 * Checks whether the current JVM version is at least Java 21.
 	 * 
-	 * @throws APIException if the current JVM version is earlier than Java 8
+	 * @throws APIException if the current JVM version is earlier than Java 21
 	 */
 	public static void validateJavaVersion() {
-		// check whether the current JVM version is at least Java 8
-		if (System.getProperty("java.version").matches("1\\.[0-7]\\.(.*)")) {
+		// check whether the current JVM version is at least Java 21
+		String version = System.getProperty("java.version");
+		int majorVersion;
+		if (version.startsWith("1.")) {
+			// Legacy versioning scheme (Java 8 and earlier): 1.x.y
+			majorVersion = Integer.parseInt(version.substring(2, 3));
+		} else {
+			// Modern versioning scheme (Java 9+): x.y.z
+			int dotIndex = version.indexOf('.');
+			int dashIndex = version.indexOf('-');
+			int endIndex = dotIndex != -1 ? dotIndex : (dashIndex != -1 ? dashIndex : version.length());
+			majorVersion = Integer.parseInt(version.substring(0, endIndex));
+		}
+		if (majorVersion < 21) {
 			throw new APIException(
-				"OpenMRS " + OpenmrsConstants.OPENMRS_VERSION_SHORT + " requires Java 8 and above, but is running under " + 
-					System.getProperty("java.version"));
+				"OpenMRS " + OpenmrsConstants.OPENMRS_VERSION_SHORT + " requires Java 21 and above, but is running under "
+					+ version);
 		}
 	}
 	
